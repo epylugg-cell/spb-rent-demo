@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Снять·Сдать СПб — аренда квартир в Петербурге</title>
+<meta name="description" content="Демо-сервис аренды недвижимости в Санкт-Петербурге: снимите или сдайте квартиру. Поиск по районам, метро и цене. Все объекты и цены вымышлены.">
+<meta name="theme-color" content="#0e7490">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7490'/%3E%3Cpath d='M8 22V12l8-6 8 6v10' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 22v-6h8v6' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface-2:#eef2f6;
+  --text:#16212e; --muted:#64707e; --line:#e3e8ef;
+  --accent:#0e7490; --accent-strong:#0b5e76; --accent-soft:#e0f2f6;
+  --good:#15803d; --radius:14px;
+  --shadow:0 1px 2px rgba(16,34,54,.06),0 6px 20px rgba(16,34,54,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)}
+
+/* header */
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.nav{display:flex;align-items:center;gap:24px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.logo .dot{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:17px}
+.nav-links{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:14px}
+.nav-links a{color:var(--muted)} .nav-links a:hover{color:var(--text)}
+.nav .btn{margin-left:8px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;
+  background:var(--accent);color:#fff;font-weight:700;font-size:14px;padding:11px 18px;transition:.15s}
+.btn:hover{background:var(--accent-strong)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.block{width:100%}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#0b5e76 0%,#0e7490 55%,#1286a5 100%);color:#fff;padding:56px 0 68px}
+.hero .kicker{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:18px 0 12px;letter-spacing:-.02em;max-width:640px}
+.hero p.sub{font-size:17px;color:rgba(255,255,255,.86);max-width:560px;margin:0 0 26px}
+.searchbar{display:flex;gap:10px;background:#fff;border-radius:14px;padding:8px;box-shadow:var(--shadow);max-width:660px}
+.searchbar input{flex:1;border:0;outline:0;padding:11px 14px;font:inherit;color:var(--text);min-width:0}
+.searchbar .btn{padding:11px 22px;white-space:nowrap}
+.hero-stats{display:flex;gap:30px;margin-top:26px;flex-wrap:wrap}
+.hero-stats b{font-size:22px} .hero-stats span{font-size:13px;color:rgba(255,255,255,.78)}
+
+/* layout: filters + catalog */
+.layout{display:grid;grid-template-columns:270px 1fr;gap:28px;margin:30px auto 60px;align-items:start}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:sticky;top:84px}
+.filters h2{font-size:15px;margin:0 0 16px}
+.fgroup{margin:0 0 20px}
+.fgroup>label,.fgroup>.flabel{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:9px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--text)}
+.chip:hover{border-color:var(--accent)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+select,input[type=text]{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;
+  padding:10px 12px;font:inherit;color:var(--text);outline:0}
+select:focus,input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.filters .reset{background:none;border:0;color:var(--accent);font-weight:700;font-size:13px;padding:0}
+
+/* catalog */
+.catalog-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.catalog-head h2{font-size:20px;margin:0}
+.catalog-head .count{color:var(--muted);font-size:14px}
+.catalog-head .sort{margin-left:auto}
+.sort select{width:auto;padding:9px 34px 9px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+
+/* card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(16,34,54,.12)}
+.card-media{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--surface-2);cursor:zoom-in}
+.card-media img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .card-media img{transform:scale(1.05)}
+.badge{position:absolute;top:10px;left:10px;background:rgba(13,27,42,.72);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;backdrop-filter:blur(4px)}
+.fav{position:absolute;top:9px;right:9px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:16px}
+.card-body{padding:15px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.price{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.price small{font-size:13px;font-weight:600;color:var(--muted)}
+.card-body h3{font-size:15px;margin:0;font-weight:700}
+.addr{font-size:13px;color:var(--muted);margin:0}
+.addr .walk{color:var(--good);font-weight:600}
+.specs{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted)}
+.specs li{display:flex;align-items:center;gap:5px}
+.card-actions{margin-top:auto;padding-top:10px}
+.phone-btn{width:100%;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:10px;padding:10px;font-weight:700;font-size:14px}
+.phone-btn:hover{background:var(--accent-soft)}
+.phone-btn.revealed{border-color:var(--good);color:var(--good);background:#eef8f0}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted)}
+.empty b{display:block;font-size:18px;color:var(--text);margin-bottom:6px}
+
+/* sections */
+.section{padding:54px 0}
+.section.alt{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.section h2{font-size:28px;letter-spacing:-.02em;margin:0 0 10px}
+.section .lead{color:var(--muted);font-size:16px;max-width:600px;margin:0 0 30px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.step .n{width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;margin-bottom:12px}
+.step h3{font-size:16px;margin:0 0 6px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+
+/* form */
+.rentform{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;max-width:760px}
+.rentform .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.success{display:none;background:#eef8f0;border:1px solid #c8e6d0;color:var(--good);border-radius:12px;padding:20px;font-weight:600}
+
+/* footer */
+footer{background:#0f1c26;color:#cbd5dd;padding:40px 0;margin-top:60px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+footer h4{color:#fff;margin:0 0 12px;font-size:14px}
+footer p{font-size:13px;color:#93a1ad;margin:0 0 8px}
+footer .note{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#7c8a96}
+
+/* dialog lightbox */
+dialog{border:0;padding:0;background:transparent;max-width:92vw;max-height:92vh;width:auto}
+dialog::backdrop{background:rgba(10,18,28,.82)}
+dialog img{max-width:92vw;max-height:78vh;border-radius:12px;margin:0 auto;object-fit:contain}
+dialog .lb-cap{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:12px 2px 0;font-size:15px;font-weight:600}
+dialog .lb-close{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:9px;padding:7px 14px;font-weight:700}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .filters{position:static}
+  .cols3{grid-template-columns:1fr}
+  .rentform .row{grid-template-columns:1fr}
+  footer .cols{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .hero{padding:40px 0 52px}
+  .searchbar{flex-direction:column}
+  .searchbar .btn{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><span class="dot">П</span> Снять·Сдать СПб</a>
+    <nav class="nav-links">
+      <a href="#catalog">Каталог</a>
+      <a href="#rent">Сдать жильё</a>
+      <a href="#how">Как это работает</a>
+    </nav>
+    <a class="btn" href="#rent">Подать объявление</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="kicker">Демо · аренда недвижимости</span>
+      <h1>Снять или сдать квартиру в Петербурге</h1>
+      <p class="sub">Проверенные объявления без посредников: от студий до семейных квартир. Фильтры по району, метро и цене — за пару секунд.</p>
+      <div class="searchbar">
+        <input id="hero-search" type="text" placeholder="Район, метро или улица…">
+        <button class="btn" id="hero-btn">Найти</button>
+      </div>
+      <div class="hero-stats">
+        <div><b id="stat-total">12</b><br><span>объявлений</span></div>
+        <div><b>10</b><br><span>районов города</span></div>
+        <div><b>0 ₽</b><br><span>комиссия для жильца</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="layout">
+      <aside class="filters" id="filters">
+        <h2>Фильтры</h2>
+        <div class="fgroup">
+          <label for="f-q">Поиск</label>
+          <input type="text" id="f-q" placeholder="Улица, район, метро">
+        </div>
+        <div class="fgroup">
+          <span class="flabel">Комнат</span>
+          <div class="chips" id="rooms-chips">
+            <button class="chip active" data-rooms="">Любая</button>
+            <button class="chip" data-rooms="0">Студия</button>
+            <button class="chip" data-rooms="1">1-комн</button>
+            <button class="chip" data-rooms="2">2-комн</button>
+            <button class="chip" data-rooms="3">3-комн+</button>
+          </div>
+        </div>
+        <div class="fgroup">
+          <label for="f-district">Район</label>
+          <select id="f-district">
+            <option value="">Все районы</option>
+            <option>Центральный</option><option>Адмиралтейский</option>
+            <option>Петроградский</option><option>Василеостровский</option>
+            <option>Приморский</option><option>Выборгский</option>
+            <option>Калининский</option><option>Московский</option>
+            <option>Фрунзенский</option><option>Невский</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label for="f-price">Цена до</label>
+          <select id="f-price">
+            <option value="">Любая</option>
+            <option value="40000">40 000 ₽</option>
+            <option value="50000">50 000 ₽</option>
+            <option value="60000">60 000 ₽</option>
+            <option value="80000">80 000 ₽</option>
+            <option value="100000">100 000 ₽</option>
+          </select>
+        </div>
+        <button class="reset" id="reset">Сбросить все фильтры</button>
+      </aside>
+
+      <section id="catalog">
+        <div class="catalog-head">
+          <h2>Квартиры в аренду</h2>
+          <span class="count" id="count"></span>
+          <span class="sort">
+            <select id="sort">
+              <option value="">По умолчанию</option>
+              <option value="asc">Сначала дешевле</option>
+              <option value="desc">Сначала дороже</option>
+              <option value="area">По площади</option>
+            </select>
+          </span>
+        </div>
+        <div class="grid" id="grid">
+
+          <article class="card" data-rooms="0" data-district="Приморский" data-metro="Комендантский проспект" data-price="32000" data-area="24" data-addr="Комендантский пр., 33">
+            <div class="card-media"><img src="{{IMG:apt-01}}" alt="Студия, Приморский район" loading="lazy"><span class="badge">Студия</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">32 000 ₽<small> / мес</small></div>
+              <h3>Студия, 24 м²</h3>
+              <p class="addr">Приморский · м. Комендантский проспект <span class="walk">7 мин</span></p>
+              <ul class="specs"><li>24 м²</li><li>9/16 эт.</li><li>с мебелью</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-11-22">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="1" data-district="Василеостровский" data-metro="Приморская" data-price="48000" data-area="38" data-addr="ул. Нахимова, 11">
+            <div class="card-media"><img src="{{IMG:apt-02}}" alt="Однокомнатная, Василеостровский район" loading="lazy"><span class="badge">1-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">48 000 ₽<small> / мес</small></div>
+              <h3>1-комн, 38 м²</h3>
+              <p class="addr">Василеостровский · м. Приморская <span class="walk">5 мин</span></p>
+              <ul class="specs"><li>38 м²</li><li>4/9 эт.</li><li>мебель + техника</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-22-33">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="2" data-district="Центральный" data-metro="Невский проспект" data-price="85000" data-area="56" data-addr="наб. канала Грибоедова, 14">
+            <div class="card-media"><img src="{{IMG:apt-03}}" alt="Двухкомнатная, Центральный район" loading="lazy"><span class="badge">2-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">85 000 ₽<small> / мес</small></div>
+              <h3>2-комн, 56 м²</h3>
+              <p class="addr">Центральный · м. Невский проспект <span class="walk">3 мин</span></p>
+              <ul class="specs"><li>56 м²</li><li>6/7 эт.</li><li>диз. ремонт</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-33-44">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="1" data-district="Петроградский" data-metro="Горьковская" data-price="52000" data-area="35" data-addr="Каменноостровский пр., 27">
+            <div class="card-media"><img src="{{IMG:apt-04}}" alt="Однокомнатная, Петроградский район" loading="lazy"><span class="badge">1-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">52 000 ₽<small> / мес</small></div>
+              <h3>1-комн, 35 м²</h3>
+              <p class="addr">Петроградский · м. Горьковская <span class="walk">8 мин</span></p>
+              <ul class="specs"><li>35 м²</li><li>3/5 эт.</li><li>вид во двор</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-44-55">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="2" data-district="Московский" data-metro="Московская" data-price="72000" data-area="62" data-addr="Московский пр., 189">
+            <div class="card-media"><img src="{{IMG:apt-05}}" alt="Двухкомнатная, Московский район" loading="lazy"><span class="badge">2-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">72 000 ₽<small> / мес</small></div>
+              <h3>2-комн, 62 м²</h3>
+              <p class="addr">Московский · м. Московская <span class="walk">6 мин</span></p>
+              <ul class="specs"><li>62 м²</li><li>11/17 эт.</li><li>панорамные окна</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-55-66">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="3" data-district="Выборгский" data-metro="Удельная" data-price="95000" data-area="82" data-addr="пр. Энгельса, 87">
+            <div class="card-media"><img src="{{IMG:apt-06}}" alt="Трёхкомнатная, Выборгский район" loading="lazy"><span class="badge">3-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">95 000 ₽<small> / мес</small></div>
+              <h3>3-комн, 82 м²</h3>
+              <p class="addr">Выборгский · м. Удельная <span class="walk">10 мин</span></p>
+              <ul class="specs"><li>82 м²</li><li>7/9 эт.</li><li>2 санузла</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-66-77">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="0" data-district="Невский" data-metro="Улица Дыбенко" data-price="28000" data-area="27" data-addr="ул. Дыбенко, 24">
+            <div class="card-media"><img src="{{IMG:apt-07}}" alt="Студия, Невский район" loading="lazy"><span class="badge">Студия</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">28 000 ₽<small> / мес</small></div>
+              <h3>Студия, 27 м²</h3>
+              <p class="addr">Невский · м. Улица Дыбенко <span class="walk">4 мин</span></p>
+              <ul class="specs"><li>27 м²</li><li>2/12 эт.</li><li>новостройка</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-77-88">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="1" data-district="Калининский" data-metro="Академическая" data-price="45000" data-area="40" data-addr="Гражданский пр., 118">
+            <div class="card-media"><img src="{{IMG:apt-08}}" alt="Однокомнатная, Калининский район" loading="lazy"><span class="badge">1-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">45 000 ₽<small> / мес</small></div>
+              <h3>1-комн, 40 м²</h3>
+              <p class="addr">Калининский · м. Академическая <span class="walk">9 мин</span></p>
+              <ul class="specs"><li>40 м²</li><li>5/5 эт.</li><li>после ремонта</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-88-99">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="2" data-district="Приморский" data-metro="Пионерская" data-price="68000" data-area="58" data-addr="Коломяжский пр., 19">
+            <div class="card-media"><img src="{{IMG:apt-09}}" alt="Двухкомнатная, Приморский район" loading="lazy"><span class="badge">2-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">68 000 ₽<small> / мес</small></div>
+              <h3>2-комн, 58 м²</h3>
+              <p class="addr">Приморский · м. Пионерская <span class="walk">12 мин</span></p>
+              <ul class="specs"><li>58 м²</li><li>8/14 эт.</li><li>лоджия</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-99-10">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="0" data-district="Центральный" data-metro="Садовая" data-price="42000" data-area="26" data-addr="ул. Гороховая, 49">
+            <div class="card-media"><img src="{{IMG:apt-10}}" alt="Студия, Центральный район" loading="lazy"><span class="badge">Студия</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">42 000 ₽<small> / мес</small></div>
+              <h3>Студия, 26 м²</h3>
+              <p class="addr">Центральный · м. Садовая <span class="walk">6 мин</span></p>
+              <ul class="specs"><li>26 м²</li><li>4/6 эт.</li><li>истор. центр</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-11-11">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="3" data-district="Фрунзенский" data-metro="Купчино" data-price="88000" data-area="90" data-addr="Будапештская ул., 68">
+            <div class="card-media"><img src="{{IMG:apt-11}}" alt="Трёхкомнатная, Фрунзенский район" loading="lazy"><span class="badge">3-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">88 000 ₽<small> / мес</small></div>
+              <h3>3-комн, 90 м²</h3>
+              <p class="addr">Фрунзенский · м. Купчино <span class="walk">7 мин</span></p>
+              <ul class="specs"><li>90 м²</li><li>10/12 эт.</li><li>кухня-гостиная 30 м²</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-22-22">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <article class="card" data-rooms="1" data-district="Адмиралтейский" data-metro="Технологический институт" data-price="47000" data-area="33" data-addr="Московский пр., 12">
+            <div class="card-media"><img src="{{IMG:apt-12}}" alt="Однокомнатная, Адмиралтейский район" loading="lazy"><span class="badge">1-комн</span><button class="fav" title="В избранное">♡</button></div>
+            <div class="card-body">
+              <div class="price">47 000 ₽<small> / мес</small></div>
+              <h3>1-комн, 33 м²</h3>
+              <p class="addr">Адмиралтейский · м. Технологический институт <span class="walk">5 мин</span></p>
+              <ul class="specs"><li>33 м²</li><li>3/9 эт.</li><li>2 станции метро</li></ul>
+              <div class="card-actions"><button class="phone-btn" data-phone="+7 (921) 000-33-33">Показать телефон</button></div>
+            </div>
+          </article>
+
+          <div class="empty" id="empty" hidden><b>Ничего не нашлось</b>Попробуйте сбросить фильтры или изменить запрос.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="section alt" id="rent">
+    <div class="wrap">
+      <h2>Сдать жильё</h2>
+      <p class="lead">Оставьте заявку — разместим объявление и подберём жильцов. Это демо, форма никуда не отправляется.</p>
+      <form class="rentform" id="rent-form">
+        <div class="row">
+          <div class="field"><label>Имя</label><input type="text" placeholder="Как к вам обращаться" required></div>
+          <div class="field"><label>Телефон</label><input type="text" placeholder="+7 (___) ___-__-__" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Район</label><select><option>Приморский</option><option>Центральный</option><option>Петроградский</option><option>Василеостровский</option><option>Другой</option></select></div>
+          <div class="field"><label>Тип жилья</label><select><option>Студия</option><option>1-комнатная</option><option>2-комнатная</option><option>3-комнатная</option></select></div>
+        </div>
+        <button class="btn" type="submit">Отправить заявку</button>
+        <div class="success" id="form-success">Заявка отправлена! Это демо — на самом деле ничего не отправлено.</div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <h2>Как это работает</h2>
+      <p class="lead">Три шага до ключей — без агентов и скрытых комиссий.</p>
+      <div class="cols3">
+        <div class="step"><div class="n">1</div><h3>Фильтруйте</h3><p>Выберите район, число комнат и бюджет. Каталог обновится мгновенно.</p></div>
+        <div class="step"><div class="n">2</div><h3>Связывайтесь</h3><p>Откройте телефон собственника и договоритесь о просмотре в удобное время.</p></div>
+        <div class="step"><div class="n">3</div><h3>Заезжайте</h3><p>Подписывайте договор напрямую — комиссия для жильца 0 ₽.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="logo" style="color:#fff" href="#top"><span class="dot">П</span> Снять·Сдать СПб</a>
+        <p style="margin-top:12px">Демонстрационный сервис аренды недвижимости в Санкт-Петербурге.</p>
+      </div>
+      <div>
+        <h4>Разделы</h4>
+        <p><a href="#catalog">Каталог</a></p>
+        <p><a href="#rent">Сдать жильё</a></p>
+        <p><a href="#how">Как это работает</a></p>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <p>+7 (921) 000-00-00</p>
+        <p>hello@spb-rent-demo.ru</p>
+        <p>Санкт-Петербург</p>
+      </div>
+    </div>
+    <p class="note">Демо-сайт. Все объекты, цены, контакты и названия вымышлены и не имеют отношения к реальным людям и компаниям. Фотографии — стоковые изображения.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox">
+  <div class="lb-cap">
+    <span id="lb-caption"></span>
+    <button class="lb-close" id="lb-close">Закрыть ✕</button>
+  </div>
+  <img id="lb-img" src="" alt="">
+</dialog>
+
+<script>
+(function(){
+  var grid = document.getElementById('grid');
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+  var countEl = document.getElementById('count');
+  var emptyEl = document.getElementById('empty');
+  var statTotal = document.getElementById('stat-total');
+
+  var state = { q:'', rooms:'', district:'', price:'', sort:'' };
+
+  function norm(s){ return (s||'').toLowerCase().trim(); }
+  function matchCard(c){
+    var q = norm(state.q);
+    if(q){
+      var hay = norm([c.dataset.district, c.dataset.metro, c.dataset.addr].join(' '));
+      if(hay.indexOf(q) === -1) return false;
+    }
+    if(state.rooms !== '' && c.dataset.rooms !== state.rooms) return false;
+    if(state.district && c.dataset.district !== state.district) return false;
+    if(state.price && +c.dataset.price > +state.price) return false;
+    return true;
+  }
+  function apply(){
+    var visible = cards.filter(matchCard);
+    if(state.sort === 'asc') visible.sort(function(a,b){ return +a.dataset.price - +b.dataset.price; });
+    else if(state.sort === 'desc') visible.sort(function(a,b){ return +b.dataset.price - +a.dataset.price; });
+    else if(state.sort === 'area') visible.sort(function(a,b){ return +b.dataset.area - +a.dataset.area; });
+    cards.forEach(function(c){ c.style.display = visible.indexOf(c) === -1 ? 'none' : ''; });
+    var shown = visible.length;
+    countEl.textContent = 'Найдено: ' + shown + ' из ' + cards.length;
+    emptyEl.hidden = shown !== 0;
+    statTotal.textContent = shown;
+  }
+
+  // комнаты
+  document.getElementById('rooms-chips').addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if(!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll('.chip'), function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    state.rooms = b.dataset.rooms;
+    apply();
+  });
+  // район
+  document.getElementById('f-district').addEventListener('change', function(){ state.district = this.value; apply(); });
+  // цена
+  document.getElementById('f-price').addEventListener('change', function(){ state.price = this.value; apply(); });
+  // поиск
+  document.getElementById('f-q').addEventListener('input', function(){ state.q = this.value; apply(); });
+  // сортировка
+  document.getElementById('sort').addEventListener('change', function(){ state.sort = this.value; apply(); });
+  // hero-поиск
+  document.getElementById('hero-btn').addEventListener('click', function(){
+    state.q = document.getElementById('hero-search').value;
+    document.getElementById('f-q').value = state.q;
+    document.getElementById('catalog').scrollIntoView({behavior:'smooth'});
+    apply();
+  });
+  // сброс
+  document.getElementById('reset').addEventListener('click', function(){
+    state = { q:'', rooms:'', district:'', price:'', sort:'' };
+    document.getElementById('f-q').value = '';
+    document.getElementById('hero-search').value = '';
+    document.getElementById('f-district').value = '';
+    document.getElementById('f-price').value = '';
+    document.getElementById('sort').value = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#rooms-chips .chip'), function(x){
+      x.classList.toggle('active', x.dataset.rooms === '');
+    });
+    apply();
+  });
+
+  // показать телефон
+  grid.addEventListener('click', function(e){
+    var btn = e.target.closest('.phone-btn'); if(!btn) return;
+    btn.textContent = btn.dataset.phone;
+    btn.classList.add('revealed');
+    btn.disabled = true;
+  });
+  // избранное
+  grid.addEventListener('click', function(e){
+    var f = e.target.closest('.fav'); if(!f) return;
+    f.textContent = f.textContent === '♡' ? '♥' : '♡';
+  });
+
+  // lightbox
+  var dialog = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-caption');
+  grid.addEventListener('click', function(e){
+    var img = e.target.closest('.card-media img'); if(!img) return;
+    lbImg.src = img.src;
+    lbCap.textContent = img.alt;
+    dialog.showModal();
+  });
+  document.getElementById('lb-close').addEventListener('click', function(){ dialog.close(); });
+  dialog.addEventListener('click', function(e){ if(e.target === dialog) dialog.close(); });
+
+  // форма
+  document.getElementById('rent-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    this.style.display = 'none';
+    document.getElementById('form-success').style.display = 'block';
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>
